@@ -17,6 +17,14 @@
     height: 100vh;
     width: 100vw;
   }
+
+  /* Mobile safe area support */
+  @supports (padding: max(0px)) {
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+  }
 }
 
 @layer components {
@@ -48,6 +56,64 @@
   .action-card {
     @apply bg-gradient-to-r from-spotify-green to-green-600 rounded-lg p-4 text-white shadow-lg;
   }
+
+  /* Mobile-specific styles */
+  @media (max-width: 1023px) {
+    .mobile-chat-header {
+      @apply sticky top-0 z-10;
+    }
+    
+    .mobile-message-input {
+      @apply sticky bottom-0 z-10;
+    }
+    
+    .mobile-full-screen {
+      @apply h-screen w-screen;
+    }
+    
+    /* Safe area insets for iOS */
+    .mobile-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    
+    .mobile-top-area {
+      padding-top: env(safe-area-inset-top);
+    }
+  }
+
+  /* Touch-friendly button sizes on mobile */
+  @media (max-width: 767px) {
+    .touch-button {
+      @apply min-h-12 min-w-12;
+    }
+    
+    .touch-input {
+      @apply min-h-12 text-base; /* Prevent zoom on iOS */
+    }
+  }
+
+  /* Bottom navigation animations */
+  .bottom-nav-enter {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  
+  .bottom-nav-enter-active {
+    transform: translateY(0);
+    opacity: 1;
+    transition: transform 300ms ease-out, opacity 300ms ease-out;
+  }
+  
+  .bottom-nav-exit {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  
+  .bottom-nav-exit-active {
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 300ms ease-in, opacity 300ms ease-in;
+  }
 }
 
 .fade-in {
@@ -57,4 +123,117 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ripple effect for touch feedback */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Smooth scrolling for mobile */
+@media (max-width: 1023px) {
+  .smooth-scroll {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+}
+
+/* Custom scroll indicators for mobile */
+.scroll-indicator {
+  position: relative;
+}
+
+.scroll-indicator::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(29, 185, 84, 0.5), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.scroll-indicator:hover::after,
+.scroll-indicator:focus-within::after {
+  opacity: 1;
+}
+
+/* Loading states */
+.skeleton {
+  background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Message bubble animations */
+.message-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.message-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
+}
+
+/* Voice recording animation */
+.recording-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Status indicators */
+.status-online {
+  @apply bg-green-500;
+}
+
+.status-offline {
+  @apply bg-gray-500;
+}
+
+.status-away {
+  @apply bg-yellow-500;
+}
+
+.status-busy {
+  @apply bg-red-500;
 }

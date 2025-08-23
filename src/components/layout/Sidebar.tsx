@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Settings, LogOut, MessageCircle, Plus } from 'lucide-react';
+import { Search, Settings, LogOut, MessageCircle, Plus, User } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
 import AgentList from '../agents/AgentList';
@@ -25,7 +25,7 @@ const Sidebar: React.FC = () => {
               <p className="text-xs text-spotify-lightgray">{user?.name}</p>
             </div>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex space-x-1">
             <button
               onClick={logout}
               className="p-2 text-spotify-lightgray hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
@@ -59,9 +59,9 @@ const Sidebar: React.FC = () => {
       <div className="flex border-b border-gray-800">
         <button
           onClick={() => setActiveTab('chats')}
-          className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+          className={`flex-1 py-3 px-4 text-sm font-medium transition-colors relative ${
             activeTab === 'chats'
-              ? 'text-spotify-green border-b-2 border-spotify-green'
+              ? 'text-spotify-green'
               : 'text-spotify-lightgray hover:text-white'
           }`}
         >
@@ -69,12 +69,15 @@ const Sidebar: React.FC = () => {
             <MessageCircle className="w-4 h-4" />
             <span>Conversas</span>
           </div>
+          {activeTab === 'chats' && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-spotify-green"></div>
+          )}
         </button>
         <button
           onClick={() => setActiveTab('agents')}
-          className={`flex-1 py-3 px-4 text-sm font-medium transition-colors ${
+          className={`flex-1 py-3 px-4 text-sm font-medium transition-colors relative ${
             activeTab === 'agents'
-              ? 'text-spotify-green border-b-2 border-spotify-green'
+              ? 'text-spotify-green'
               : 'text-spotify-lightgray hover:text-white'
           }`}
         >
@@ -82,6 +85,9 @@ const Sidebar: React.FC = () => {
             <Plus className="w-4 h-4" />
             <span>Agentes</span>
           </div>
+          {activeTab === 'agents' && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-spotify-green"></div>
+          )}
         </button>
       </div>
 
@@ -96,6 +102,26 @@ const Sidebar: React.FC = () => {
 
       {/* Footer */}
       <div className="p-4 border-t border-gray-800">
+        {/* User Info */}
+        <div className="flex items-center space-x-3 mb-3 p-2 bg-gray-800 rounded-lg">
+          <img
+            src={user?.avatar}
+            alt={user?.name}
+            className="w-8 h-8 rounded-full"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="text-white text-sm font-medium truncate">{user?.name}</div>
+            <div className="text-spotify-lightgray text-xs truncate">{user?.email}</div>
+          </div>
+          <button
+            className="p-1 text-spotify-lightgray hover:text-white hover:bg-gray-700 rounded"
+            title="Editar perfil"
+          >
+            <User className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Stats */}
         <div className="flex items-center justify-between text-xs text-spotify-lightgray">
           <span>{agents.length} agentes disponíveis</span>
           <span className="flex items-center space-x-1">
