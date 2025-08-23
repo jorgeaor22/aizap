@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
-import { MessageCircle, Loader2, Eye, EyeOff } from 'lucide-react';
+import { MessageCircle, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const LoginScreen: React.FC = () => {
-  const { login, register, isAuthenticated, isLoading } = useAuth();
+  const { login, loginWithGoogle, register, isAuthenticated, isLoading, isGoogleLoaded } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
@@ -14,10 +14,39 @@ const LoginScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const googleButtonRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setError('');
   }, [isLogin]);
+
+  useEffect(() => {
+    // Initialize Google Sign-In button when Google is loaded
+    if (isGoogleLoaded && googleButtonRef.current && window.google) {
+      window.google.accounts.id.renderButton(
+        googleButtonRef.current,
+        {
+          theme: 'outline',
+          size: 'large',
+          width: '100%',
+          callback: handleGoogleSignIn
+        }
+      );
+    }
+  }, [isGoogleLoaded]);
+
+  const handleGoogleSignIn = async (response: any) => {
+    setSubmitting(true);
+    setError('');
+
+    try {
+      await loginWithGoogle(response.credential);
+    } catch (err) {
+      setError('Erro no login com Google. Tente novamente.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -26,7 +55,10 @@ const LoginScreen: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-spotify-black flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-spotify-green" />
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-spotify-green mx-auto mb-4" />
+          <div className="text-white">Carregando...</div>
+        </div>
       </div>
     );
   }
@@ -70,8 +102,9 @@ const LoginScreen: React.FC = () => {
           </p>
         </div>
 
-        {/* Form */}
+        {/* Form Container */}
         <div className="bg-gray-800 rounded-lg p-6 shadow-xl">
+          {/* Tab Switcher */}
           <div className="flex mb-6">
             <button
               type="button"
@@ -97,6 +130,29 @@ const LoginScreen: React.FC = () => {
             </button>
           </div>
 
+          {/* Google Sign-In */}
+          <div className="mb-6">
+            <div ref={googleButtonRef} className="w-full">
+              {!isGoogleLoaded && (
+                <div className="w-full p-3 bg-gray-700 rounded-lg flex items-center justify-center">
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  <span className="text-spotify-lightgray text-sm">Carregando Google Sign-In...</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-600"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-gray-800 text-spotify-lightgray">ou</span>
+            </div>
+          </div>
+
+          {/* Traditional Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div>
@@ -162,8 +218,9 @@ const LoginScreen: React.FC = () => {
             </div>
 
             {error && (
-              <div className="text-red-400 text-sm text-center">
-                {error}
+              <div className="flex items-center space-x-2 text-red-400 text-sm bg-red-400 bg-opacity-10 p-3 rounded-lg">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
               </div>
             )}
 
@@ -195,9 +252,12 @@ const LoginScreen: React.FC = () => {
         </div>
 
         {/* Demo info */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center space-y-2">
           <p className="text-xs text-spotify-gray">
             💡 Para demo: use qualquer e-mail e senha
+          </p>
+          <p className="text-xs text-spotify-gray">
+            🔐 Google Sign-In simulado para demonstração
           </p>
         </div>
       </div>

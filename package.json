@@ -17,7 +17,8 @@
     "lucide-react": "^0.263.1",
     "uuid": "^9.0.0",
     "qrcode": "^1.5.3",
-    "date-fns": "^2.29.3"
+    "date-fns": "^2.29.3",
+    "@google-cloud/translate": "^8.0.2"
   },
   "devDependencies": {
     "@types/react": "^18.0.28",
