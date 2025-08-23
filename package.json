@@ -1,6 +1,7 @@
 {
   "name": "ai-messenger-app",
   "version": "1.0.0",
+  "type": "module",
   "description": "WhatsApp-style messaging app with specialized AI agents",
   "main": "index.js",
   "scripts": {
