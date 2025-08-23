@@ -4,6 +4,7 @@ import { Agent } from '../../types';
 import { useData } from '../../contexts/DataContext';
 import { useNavigate } from 'react-router-dom';
 import AgentModal from './AgentModal';
+import SharingModal from '../sharing/SharingModal';
 
 interface AgentCardProps {
   agent: Agent;
@@ -13,6 +14,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
   const { conversations, createConversation, selectConversation } = useData();
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
+  const [showSharingModal, setShowSharingModal] = useState(false);
 
   const existingConversation = conversations.find(conv => conv.agentId === agent.id);
 
@@ -28,8 +30,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
 
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // TODO: Implement sharing functionality
-    navigator.clipboard.writeText(`${window.location.origin}/agent/${agent.id}`);
+    setShowSharingModal(true);
   };
 
   const getSpecializationIcon = () => {
@@ -139,6 +140,14 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
           agent={agent}
           onClose={() => setShowModal(false)}
           onStartChat={handleStartChat}
+        />
+      )}
+
+      {/* Sharing Modal */}
+      {showSharingModal && (
+        <SharingModal
+          agent={agent}
+          onClose={() => setShowSharingModal(false)}
         />
       )}
     </>
