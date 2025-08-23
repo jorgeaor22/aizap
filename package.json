@@ -1,17 +1,36 @@
 {
-  "name": "code",
+  "name": "ai-messenger-app",
   "version": "1.0.0",
-  "description": "Web application project",
+  "description": "WhatsApp-style messaging app with specialized AI agents",
   "main": "index.js",
   "scripts": {
-    "dev": "npx serve -s . -l 3000",
-    "build": "echo 'Build script placeholder'",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "start": "npm run dev"
   },
-  "devDependencies": {
-    "serve": "^14.2.1"
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.8.1",
+    "lucide-react": "^0.263.1",
+    "uuid": "^9.0.0",
+    "qrcode": "^1.5.3",
+    "date-fns": "^2.29.3"
   },
-  "keywords": [],
+  "devDependencies": {
+    "@types/react": "^18.0.28",
+    "@types/react-dom": "^18.0.11",
+    "@types/uuid": "^9.0.1",
+    "@types/qrcode": "^1.5.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.21",
+    "tailwindcss": "^3.2.7",
+    "typescript": "^4.9.3",
+    "vite": "^4.2.0"
+  },
+  "keywords": ["ai", "messaging", "chat", "agents", "whatsapp"],
   "author": "",
   "license": "ISC"
 }
