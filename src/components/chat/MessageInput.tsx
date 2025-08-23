@@ -79,6 +79,35 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
     cancelRecording();
   };
 
+  // Handle touch events for mobile
+  const handleMicTouchStart = (e: React.TouchEvent) => {
+    e.preventDefault();
+    handleStartRecording();
+  };
+
+  const handleMicTouchEnd = (e: React.TouchEvent) => {
+    e.preventDefault();
+    handleStopRecording();
+  };
+
+  // Handle mouse events for desktop
+  const handleMicMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    handleStartRecording();
+  };
+
+  const handleMicMouseUp = (e: React.MouseEvent) => {
+    e.preventDefault();
+    handleStopRecording();
+  };
+
+  // Handle mouse leave to stop recording if user drags away
+  const handleMicMouseLeave = (e: React.MouseEvent) => {
+    if (isRecording) {
+      handleStopRecording();
+    }
+  };
+
   // Simulate speech-to-text transcription
   const simulateTranscription = () => {
     const samples = [
@@ -114,7 +143,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
   const quickReplies = getQuickReplies();
 
   return (
-    <div className="bg-gray-800 border-t border-gray-700 p-4">
+    <div className="bg-gray-800 border-t border-gray-700 p-4 mobile-message-input">
       {/* Error display */}
       {error && (
         <div className="bg-red-600 text-white text-sm p-2 rounded-lg mb-3">
@@ -129,7 +158,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
             <button
               key={index}
               onClick={() => setMessage(reply)}
-              className="flex-shrink-0 bg-gray-700 hover:bg-gray-600 text-spotify-lightgray hover:text-white text-sm px-3 py-1.5 rounded-full transition-colors"
+              className="flex-shrink-0 bg-gray-700 hover:bg-gray-600 text-spotify-lightgray hover:text-white text-sm px-3 py-1.5 rounded-full transition-colors touch-button"
             >
               {reply}
             </button>
@@ -141,7 +170,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
       <div className="flex items-end space-x-3">
         {/* Attachment button */}
         {!isRecording && (
-          <button className="flex-shrink-0 p-2 text-spotify-lightgray hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+          <button className="flex-shrink-0 p-2 text-spotify-lightgray hover:text-white hover:bg-gray-700 rounded-lg transition-colors touch-button">
             <Paperclip className="w-5 h-5" />
           </button>
         )}
@@ -158,7 +187,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
           ) : (
             /* Text Input */
             <div className="bg-gray-700 rounded-lg flex items-end">
-              <button className="flex-shrink-0 p-3 text-spotify-lightgray hover:text-white transition-colors">
+              <button className="flex-shrink-0 p-3 text-spotify-lightgray hover:text-white transition-colors touch-button">
                 <Smile className="w-5 h-5" />
               </button>
               
@@ -168,7 +197,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
                 onChange={handleTextChange}
                 onKeyPress={handleKeyPress}
                 placeholder={`Mensagem para ${agent.name}...`}
-                className="flex-1 bg-transparent text-white placeholder-spotify-lightgray py-3 px-1 resize-none focus:outline-none max-h-32"
+                className="flex-1 bg-transparent text-white placeholder-spotify-lightgray py-3 px-1 resize-none focus:outline-none max-h-32 touch-input"
                 rows={1}
               />
             </div>
@@ -181,18 +210,21 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
             {message.trim() ? (
               <button
                 onClick={handleSendMessage}
-                className="flex-shrink-0 p-3 bg-spotify-green hover:bg-green-600 text-white rounded-lg transition-colors"
+                className="flex-shrink-0 p-3 bg-spotify-green hover:bg-green-600 text-white rounded-lg transition-colors touch-button"
               >
                 <Send className="w-5 h-5" />
               </button>
             ) : (
               <button
-                onMouseDown={handleStartRecording}
-                onTouchStart={handleStartRecording}
+                onMouseDown={handleMicMouseDown}
+                onMouseUp={handleMicMouseUp}
+                onMouseLeave={handleMicMouseLeave}
+                onTouchStart={handleMicTouchStart}
+                onTouchEnd={handleMicTouchEnd}
                 disabled={!isSupported}
-                className={`flex-shrink-0 p-3 text-white rounded-lg transition-colors ${
+                className={`flex-shrink-0 p-3 text-white rounded-lg transition-colors touch-button ${
                   isSupported 
-                    ? 'bg-spotify-green hover:bg-green-600' 
+                    ? 'bg-spotify-green hover:bg-green-600 ripple' 
                     : 'bg-gray-600 cursor-not-allowed'
                 }`}
                 title={isSupported ? 'Pressione e segure para gravar' : 'Gravação não suportada'}
@@ -208,7 +240,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
       <div className="mt-2 text-xs text-spotify-lightgray flex items-center justify-between">
         <span>{agent.name} está online</span>
         {isSupported && !isRecording && (
-          <span>Pressione e segure 🎤 para gravar áudio</span>
+          <span className="hidden sm:block">Pressione e segure 🎤 para gravar áudio</span>
         )}
       </div>
     </div>
