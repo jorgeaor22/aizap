@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
-import { Send, Mic, Smile, Paperclip, Square } from 'lucide-react';
+import { Send, Mic, Smile, Paperclip } from 'lucide-react';
 import { Agent } from '../../types';
 import { useData } from '../../contexts/DataContext';
+import { useAudioRecording } from '../../hooks/useAudioRecording';
+import RecordingVisualizer from '../audio/RecordingVisualizer';
 
 interface MessageInputProps {
   conversationId: string;
@@ -11,10 +13,17 @@ interface MessageInputProps {
 const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) => {
   const { sendMessage } = useData();
   const [message, setMessage] = useState('');
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingTime, setRecordingTime] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const recordingIntervalRef = useRef<NodeJS.Timeout>();
+  
+  const {
+    isRecording,
+    recordingTime,
+    startRecording,
+    stopRecording,
+    cancelRecording,
+    isSupported,
+    error
+  } = useAudioRecording();
 
   const handleSendMessage = () => {
     if (message.trim()) {
@@ -43,45 +52,49 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
     }
   };
 
-  const startRecording = async () => {
-    try {
-      // Request microphone permission
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      setIsRecording(true);
-      setRecordingTime(0);
-      
-      // Start recording timer
-      recordingIntervalRef.current = setInterval(() => {
-        setRecordingTime(prev => prev + 1);
-      }, 1000);
-
-      // Here you would implement actual audio recording
-      // For demo purposes, we'll just simulate it
-      
-    } catch (error) {
-      console.error('Error accessing microphone:', error);
-      alert('Não foi possível acessar o microfone. Verifique as permissões.');
+  const handleStartRecording = async () => {
+    if (!isSupported) {
+      alert('Gravação de áudio não suportada neste navegador.');
+      return;
     }
-  };
-
-  const stopRecording = () => {
-    setIsRecording(false);
-    setRecordingTime(0);
     
-    if (recordingIntervalRef.current) {
-      clearInterval(recordingIntervalRef.current);
-    }
-
-    // Here you would process the recorded audio and send it
-    // For demo, we'll send a text message indicating an audio was sent
-    sendMessage(conversationId, '🎵 Mensagem de áudio enviada', 'audio');
+    await startRecording();
   };
 
-  const formatRecordingTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  const handleStopRecording = async () => {
+    const recording = await stopRecording();
+    if (recording) {
+      // Simulate transcription for demo
+      const transcription = simulateTranscription();
+      
+      // Send audio message with transcription
+      sendMessage(conversationId, transcription, 'audio', {
+        audioUrl: recording.url,
+        audioDuration: recording.duration
+      });
+    }
+  };
+
+  const handleCancelRecording = () => {
+    cancelRecording();
+  };
+
+  // Simulate speech-to-text transcription
+  const simulateTranscription = () => {
+    const samples = [
+      "Olá! Como você está?",
+      "Preciso de ajuda com uma tarefa",
+      "Pode me explicar isso melhor?",
+      "Muito obrigado pela ajuda!",
+      "Vamos marcar uma reunião?",
+      "Qual é a agenda para hoje?",
+      "Registre essa despesa, por favor",
+      "Como está meu progresso no treino?",
+      "Que exercícios você recomenda?",
+      "Preciso de um relatório financeiro"
+    ];
+    
+    return samples[Math.floor(Math.random() * samples.length)];
   };
 
   // Quick reply suggestions based on agent type
@@ -102,43 +115,46 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
 
   return (
     <div className="bg-gray-800 border-t border-gray-700 p-4">
-      {/* Quick Replies */}
-      <div className="flex space-x-2 mb-3 overflow-x-auto scrollbar-hide">
-        {quickReplies.map((reply, index) => (
-          <button
-            key={index}
-            onClick={() => setMessage(reply)}
-            className="flex-shrink-0 bg-gray-700 hover:bg-gray-600 text-spotify-lightgray hover:text-white text-sm px-3 py-1.5 rounded-full transition-colors"
-          >
-            {reply}
-          </button>
-        ))}
-      </div>
+      {/* Error display */}
+      {error && (
+        <div className="bg-red-600 text-white text-sm p-2 rounded-lg mb-3">
+          {error}
+        </div>
+      )}
 
-      {/* Input Area */}
+      {/* Quick Replies */}
+      {!isRecording && (
+        <div className="flex space-x-2 mb-3 overflow-x-auto scrollbar-hide">
+          {quickReplies.map((reply, index) => (
+            <button
+              key={index}
+              onClick={() => setMessage(reply)}
+              className="flex-shrink-0 bg-gray-700 hover:bg-gray-600 text-spotify-lightgray hover:text-white text-sm px-3 py-1.5 rounded-full transition-colors"
+            >
+              {reply}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Input Area or Recording Visualizer */}
       <div className="flex items-end space-x-3">
         {/* Attachment button */}
-        <button className="flex-shrink-0 p-2 text-spotify-lightgray hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
-          <Paperclip className="w-5 h-5" />
-        </button>
+        {!isRecording && (
+          <button className="flex-shrink-0 p-2 text-spotify-lightgray hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+            <Paperclip className="w-5 h-5" />
+          </button>
+        )}
 
         {/* Text input or recording indicator */}
         <div className="flex-1 relative">
           {isRecording ? (
-            /* Recording Indicator */
-            <div className="bg-red-600 rounded-lg p-3 flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-                <span className="text-white font-medium">Gravando...</span>
-                <span className="text-white text-sm">{formatRecordingTime(recordingTime)}</span>
-              </div>
-              <button
-                onClick={stopRecording}
-                className="p-1 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg transition-colors"
-              >
-                <Square className="w-5 h-5 text-white" />
-              </button>
-            </div>
+            <RecordingVisualizer
+              isRecording={isRecording}
+              recordingTime={recordingTime}
+              onStop={handleStopRecording}
+              onCancel={handleCancelRecording}
+            />
           ) : (
             /* Text Input */
             <div className="bg-gray-700 rounded-lg flex items-end">
@@ -160,32 +176,40 @@ const MessageInput: React.FC<MessageInputProps> = ({ conversationId, agent }) =>
         </div>
 
         {/* Send/Record button */}
-        {message.trim() ? (
-          <button
-            onClick={handleSendMessage}
-            className="flex-shrink-0 p-3 bg-spotify-green hover:bg-green-600 text-white rounded-lg transition-colors"
-          >
-            <Send className="w-5 h-5" />
-          </button>
-        ) : (
-          <button
-            onMouseDown={startRecording}
-            onMouseUp={stopRecording}
-            onMouseLeave={stopRecording}
-            onTouchStart={startRecording}
-            onTouchEnd={stopRecording}
-            className={`flex-shrink-0 p-3 text-white rounded-lg transition-colors ${
-              isRecording ? 'bg-red-600' : 'bg-spotify-green hover:bg-green-600'
-            }`}
-          >
-            <Mic className="w-5 h-5" />
-          </button>
+        {!isRecording && (
+          <>
+            {message.trim() ? (
+              <button
+                onClick={handleSendMessage}
+                className="flex-shrink-0 p-3 bg-spotify-green hover:bg-green-600 text-white rounded-lg transition-colors"
+              >
+                <Send className="w-5 h-5" />
+              </button>
+            ) : (
+              <button
+                onMouseDown={handleStartRecording}
+                onTouchStart={handleStartRecording}
+                disabled={!isSupported}
+                className={`flex-shrink-0 p-3 text-white rounded-lg transition-colors ${
+                  isSupported 
+                    ? 'bg-spotify-green hover:bg-green-600' 
+                    : 'bg-gray-600 cursor-not-allowed'
+                }`}
+                title={isSupported ? 'Pressione e segure para gravar' : 'Gravação não suportada'}
+              >
+                <Mic className="w-5 h-5" />
+              </button>
+            )}
+          </>
         )}
       </div>
 
-      {/* Typing indicator for agent */}
-      <div className="mt-2 text-xs text-spotify-lightgray">
-        {agent.name} está online
+      {/* Agent status */}
+      <div className="mt-2 text-xs text-spotify-lightgray flex items-center justify-between">
+        <span>{agent.name} está online</span>
+        {isSupported && !isRecording && (
+          <span>Pressione e segure 🎤 para gravar áudio</span>
+        )}
       </div>
     </div>
   );
