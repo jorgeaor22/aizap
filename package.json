@@ -1,0 +1,17 @@
+{
+  "name": "code",
+  "version": "1.0.0",
+  "description": "Web application project",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npx serve -s . -l 3000",
+    "build": "echo 'Build script placeholder'",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
