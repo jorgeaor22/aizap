@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🤖 AI Messenger - Aplicativo de Mensagens com Agentes de IA
 
 Um aplicativo de mensagens estilo WhatsApp com agentes de IA especializados, desenvolvido com React, TypeScript e Tailwind CSS.
@@ -227,3 +228,12 @@ npm run preview
 - Seguindo melhores práticas do React
 
 Este aplicativo demonstra uma implementação completa de um sistema de mensagens moderno com IA, incluindo todas as funcionalidades solicitadas e muito mais! 🎉
+=======
+# aizap
+
+This repository was initialized by Builder.io.
+
+## Getting Started
+
+Welcome to your new repository! You can now start building your project.
+>>>>>>> refs/remotes/origin/main
